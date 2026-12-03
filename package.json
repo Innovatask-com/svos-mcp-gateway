@@ -1,0 +1,11 @@
+{
+  "name": "svos-mcp-gateway",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Branded address (mcp.solarvisionos.com) for the Solar Vision OS MCP server.",
+  "scripts": {
+    "test": "node --experimental-strip-types --no-warnings --test \"test/*.test.ts\""
+  },
+  "engines": { "node": ">=22.6" }
+}
