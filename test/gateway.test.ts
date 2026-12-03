@@ -62,6 +62,13 @@ test("the sign-in discovery document is forwarded to the same function", async (
   assert.equal(seen[0].url, `${UPSTREAM}/.well-known/oauth-protected-resource`);
 });
 
+test("the SDK's function-path discovery address also reaches the discovery document", async () => {
+  const { seen, fetchImpl } = fakeUpstream();
+  await forward(new Request(`${PUBLIC}/functions/v1/mcp/.well-known/oauth-protected-resource`), fetchImpl);
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0].url, `${UPSTREAM}/.well-known/oauth-protected-resource`);
+});
+
 test("the query string is kept", async () => {
   const { seen, fetchImpl } = fakeUpstream();
   await forward(new Request(`${PUBLIC}/?a=1&b=two`), fetchImpl);
@@ -85,6 +92,9 @@ test("any other path is refused without calling upstream, so this is not an open
     "/.well-known/oauth-protected-resource/../../x",
     "/.well-known/oauth-authorization-server",
     "/mcp",
+    "/functions/v1/mcp",
+    "/functions/v1/mcp/other",
+    "/functions/v1/route-recompute",
     "//evil.example.com/",
   ]) {
     const { seen, fetchImpl } = fakeUpstream();

@@ -1,11 +1,19 @@
 // Forwards https://mcp.solarvisionos.com to the Solar Vision OS MCP server.
-// Only two paths are served: the MCP endpoint itself ("/") and its sign-in
-// discovery document. Everything else gets a 404, so this can never be used
+// Only the MCP endpoint itself ("/") and its sign-in discovery document
+// are served. Everything else gets a 404, so this can never be used
 // to reach other SVOS functions.
 
 export const UPSTREAM = "https://fyptkzmnknwavaotqkem.supabase.co/functions/v1/mcp";
 
-const ALLOWED_PATHS = new Set(["/", "/.well-known/oauth-protected-resource"]);
+const DISCOVERY = "/.well-known/oauth-protected-resource";
+
+// Public path -> path under UPSTREAM. The SDK advertises its discovery
+// document under the Supabase function path, so that spelling is mapped too.
+const ROUTES = new Map<string, string>([
+  ["/", ""],
+  [DISCOVERY, DISCOVERY],
+  ["/functions/v1/mcp" + DISCOVERY, DISCOVERY],
+]);
 
 // Headers that describe one hop of the connection, or that must not leave
 // this domain, are not copied upstream.
@@ -21,11 +29,12 @@ type Fetch = (request: Request) => Promise<Response>;
 
 export async function forward(request: Request, fetchImpl: Fetch = fetch): Promise<Response> {
   const url = new URL(request.url);
-  if (!ALLOWED_PATHS.has(url.pathname)) {
+  const suffix = ROUTES.get(url.pathname);
+  if (suffix === undefined) {
     return new Response("Not found", { status: 404 });
   }
 
-  const target = (url.pathname === "/" ? UPSTREAM : UPSTREAM + url.pathname) + url.search;
+  const target = UPSTREAM + suffix + url.search;
 
   const headers = new Headers(request.headers);
   for (const name of DROP_REQUEST) headers.delete(name);

@@ -31,6 +31,7 @@ flowchart LR
 |---|---|
 | `/` | the SVOS MCP endpoint |
 | `/.well-known/oauth-protected-resource` | the sign-in discovery document |
+| `/functions/v1/mcp/.well-known/oauth-protected-resource` | the same document (the address the server's sign-in challenge points to) |
 | anything else | `404`, never forwarded |
 
 The gateway holds no secrets, stores nothing, and drops cookies and connection headers before forwarding. Streaming responses pass through chunk by chunk. If the server can't be reached, it answers `502`.
